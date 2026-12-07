@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘은 내가 배심원</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 법정 안내서처럼 차분하지만, 게임답게 손에 잡히는 카드와 도장.
+   IDEA: 배심원에게 건네지는 사건 기록철 — 증거 카드를 넘기고, 평의실에서 설득하고, 평결서에 도장을 찍는다.
+   PICTURE: 나무 법대와 배심원석이 있는 법정 단면, 내 자리만 붉게 빛난다.
+   COLOUR and TYPE: 법정 나무색(주), 법원 청회색(보조), 평결 도장 빨강(강조). Black Han Sans 제목 + IBM Plex Sans KR 본문.
+   LAYOUT: 첫 화면은 법정 그림과 사건 고르기, 게임 중에는 한 열짜리 기록철과 상단 진행 막대. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#121316);--paper:light-dark(#ffffff,#1c1e23);--ink:light-dark(#18191d,#ecebe7);--mute:light-dark(#5d6068,#a3a6ad);--line:light-dark(#dcdad3,#33363d);--wood:light-dark(#5b3a26,#6e4a33);--wood2:light-dark(#7d5438,#8e6545);--slate:light-dark(#2f4b63,#8fb0cc);--red:light-dark(#c62f2a,#ef5a52);--g:light-dark(#2f4b63,#8fb0cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Black Han Sans","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+button{font:inherit;color:inherit}
+.btn{min-height:46px;padding:10px 20px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible,.pick:focus-visible,.evc:focus-visible,.jr:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.small{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--wood);color:#f6efe6}
+.hero .wrap{display:grid;gap:28px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center}
+.hero h1{font-size:clamp(38px,6vw,60px)}
+.hero p{max-width:30em;color:#e7d9c8;margin:14px 0 0}
+.scene{width:100%;height:auto;display:block}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<header class="hero band" id="hero">
+  <div class="wrap">
+    <div>
+      <h1>오늘은<br>내가 배심원</h1>
+      <p>법정에 들어선 당신은 7번 배심원입니다. 증거를 살피고, 평의실에서 다른 배심원을 설득하고, 유죄인지 무죄인지 평결해 보세요. 국민참여재판의 실제 절차를 그대로 따라갑니다.</p>
+    </div>
+    <svg class="scene" viewBox="0 0 640 380" role="img" aria-label="법대와 배심원석이 있는 법정 그림">
+      <defs>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5136"/><stop offset="1" stop-color="#4b2f1f"/></linearGradient>
+        <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8754d"/><stop offset="1" stop-color="#6d452c"/></linearGradient>
+        <radialGradient id="glow" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#ffd9b0" stop-opacity=".35"/><stop offset="1" stop-color="#ffd9b0" stop-opacity="0"/></radialGradient>
+        <g id="seat"><rect x="-15" y="-6" width="30" height="34" rx="6" fill="#3a2418"/><circle cx="0" cy="-18" r="11" fill="#d9c3a8"/><rect x="-13" y="-6" width="26" height="22" rx="8" fill="#2f4b63"/></g>
+        <g id="judge"><circle cx="0" cy="-26" r="13" fill="#d9c3a8"/><path d="M-22 10 Q-20 -12 0 -12 Q20 -12 22 10Z" fill="#17181c"/></g>
+      </defs>
+      <rect width="640" height="380" fill="url(#wall)" rx="14"/>
+      <g fill="#ffffff" opacity=".05"><rect x="30" y="20" width="110" height="190" rx="4"/><rect x="500" y="20" width="110" height="190" rx="4"/></g>
+      <circle cx="320" cy="70" r="42" fill="#2a1b12"/><circle cx="320" cy="70" r="42" fill="url(#glow)"/>
+      <g stroke="#e9c989" stroke-width="3" fill="none" stroke-linecap="round"><path d="M320 44v50M296 56h48M296 56l-10 22h20zM344 56l-10 22h20z"/><path d="M308 94h24"/></g>
+      <g transform="translate(250 168)"><use href="#judge"/></g><g transform="translate(320 162)"><use href="#judge"/></g><g transform="translate(390 168)"><use href="#judge"/></g>
+      <rect x="170" y="172" width="300" height="64" rx="6" fill="url(#desk)"/><rect x="170" y="172" width="300" height="6" fill="#c99467"/>
+      <rect x="0" y="300" width="640" height="80" fill="#2e1d13"/><rect x="0" y="300" width="640" height="3" fill="#8a5d3d"/>
+      <g transform="translate(80 286)"><rect x="-20" y="-22" width="70" height="40" rx="5" fill="url(#desk)"/><circle cx="15" cy="-34" r="11" fill="#d9c3a8"/><rect x="2" y="-24" width="26" height="12" rx="5" fill="#46474d"/></g>
+      <text x="95" y="330" font-size="13" fill="#d8c2a6" text-anchor="middle" font-family="IBM Plex Sans KR">증인석</text>
+      <g id="jury"></g>
+      <rect x="450" y="268" width="176" height="44" rx="6" fill="url(#desk)"/><rect x="450" y="268" width="176" height="5" fill="#c99467"/>
+      <text x="538" y="296" font-size="13" fill="#f1e2cf" text-anchor="middle" font-family="IBM Plex Sans KR">배심원석</text>
+      <g transform="translate(250 330)"><rect x="-44" y="-14" width="88" height="28" rx="5" fill="url(#desk)"/><text y="5" font-size="12" fill="#f1e2cf" text-anchor="middle" font-family="IBM Plex Sans KR">검사</text></g>
+      <g transform="translate(390 330)"><rect x="-44" y="-14" width="88" height="28" rx="5" fill="url(#desk)"/><text y="5" font-size="12" fill="#f1e2cf" text-anchor="middle" font-family="IBM Plex Sans KR">변호인·피고인</text></g>
+    </svg>
+  </div>
+</header>
+
+<style>
+.pickbox{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:20px}
+.pick{display:block;width:100%;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:20px;cursor:pointer;transition:transform .15s,border-color .15s}
+.pick:hover{transform:translateY(-2px);border-color:var(--ink)}
+.pick h3{font-size:24px;margin:6px 0 8px}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:2px 10px;border-radius:99px;background:light-dark(#ebe8e0,#2a2d33);white-space:nowrap}
+.tag.done{background:var(--red);color:#fff}
+.facts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:18px}
+.fact{border-top:3px solid var(--slate);padding-top:10px}
+.fact b{display:block;font-size:18px;margin-bottom:4px}
+</style>
+<main id="home">
+  <section class="band"><div class="wrap">
+    <h2 style="font-size:32px">사건을 골라 법정에 들어가세요</h2>
+    <p class="small" style="margin:6px 0 0">두 사건 모두 실제 제도를 바탕으로 만든 가상의 사건입니다.</p>
+    <div class="pickbox" id="picks"></div>
+  </div></section>
+  <section class="band" style="background:var(--paper)"><div class="wrap">
+    <h2 style="font-size:28px">국민참여재판, 30초 정리</h2>
+    <div class="facts">
+      <div class="fact"><b>피고인이 원할 때 열려요</b>지방법원 합의부가 맡는 형사사건 중 피고인이 국민참여재판을 신청한 사건에서 열립니다.</div>
+      <div class="fact"><b>배심원은 5·7·9명</b>법정형에 사형·무기형이 있으면 9명, 그 밖의 사건은 7명입니다. 피고인이 공소사실의 주요 내용을 인정하면 5명으로 할 수 있어요.</div>
+      <div class="fact"><b>만장일치가 원칙</b>의견이 갈리면 재판에 참여한 판사의 의견을 들은 뒤 다수결로 평결합니다. 유죄면 형량도 함께 토의해요.</div>
+      <div class="fact"><b>평결은 ‘권고’예요</b>판사는 평결과 다르게 판결할 수 있지만, 그 이유를 판결서에 적어야 합니다. 2008~2025년 평결과 판결의 일치율은 93.9%였어요.</div>
+    </div>
+  </div></section>
+</main>
+
+<style>
+.game{display:none}
+.bar{position:sticky;top:0;z-index:5;background:var(--wood);color:#f6efe6;padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar h2{font-size:20px;flex:1 1 auto}
+.steps{display:flex;gap:4px;flex:1 1 100%}
+.steps i{flex:1;height:5px;border-radius:3px;background:#ffffff33}
+.steps i.on{background:#f6c08d}
+.steps i.now{background:var(--red)}
+.exit{background:transparent;border:1px solid #ffffff66;color:#f6efe6;border-radius:8px;min-height:36px;padding:4px 12px;cursor:pointer}
+.sheet{max-width:760px;margin:0 auto;padding:28px max(4vw,16px) 64px}
+.sheet h3{font-size:clamp(26px,4vw,34px);margin-bottom:10px}
+.kicker{color:var(--red);font-weight:700;font-size:14px;margin-bottom:6px}
+.doc{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+.doc dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:0}
+.doc dt{color:var(--mute)}.doc dd{margin:0}
+.nav{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:22px}
+.quote{border-left:4px solid var(--slate);padding:4px 0 4px 14px;margin:12px 0}
+</style>
+<section class="game" id="game">
+  <div class="bar"><div class="wrap"><h2 id="gtitle"></h2><button class="exit" id="exit">사건 목록</button><div class="steps" id="steps"></div></div></div>
+  <div class="sheet" id="sheet" aria-live="polite"></div>
+</section>
+
+<style>
+.evgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:14px}
+.evc{position:relative;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:16px;cursor:pointer;min-height:110px}
+.evc .no{font-family:"Black Han Sans";font-size:28px;color:var(--slate);line-height:1}
+.evc b{display:block;margin-top:6px}
+.evc.seen{border-color:var(--slate)}
+.evc.seen::after{content:"확인";position:absolute;top:12px;right:12px;font-size:12px;font-weight:700;color:var(--slate);border:1.5px solid var(--slate);border-radius:5px;padding:0 6px;transform:rotate(6deg)}
+.sides{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:12px}
+.side{border-radius:10px;padding:14px;background:light-dark(#eef2f6,#222a33)}
+.side.d{background:light-dark(#f6eeea,#2f2524)}
+.side h4{margin:0 0 6px;font-size:15px}
+@media(max-width:600px){.sides{grid-template-columns:1fr}}
+.modal{position:fixed;inset:0;z-index:20;background:#0009;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.mbox{background:var(--paper);border-radius:16px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:22px}
+.mbox h3{font-size:26px}
+</style>
+
+<style>
+.choice{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin:14px 0}
+.vote{min-height:84px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-family:"Black Han Sans";font-size:28px;cursor:pointer}
+.vote[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;min-height:46px}
+.opt[aria-pressed=true]{border-color:var(--slate);background:light-dark(#eef2f6,#222a33)}
+.jgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));margin-top:12px}
+.jr{text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.jr:disabled{cursor:default}
+.jr .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.jr .who{font-size:13px;color:var(--mute)}
+.chip{font-size:13px;font-weight:700;padding:1px 10px;border-radius:99px;white-space:nowrap;color:#fff}
+.chip.G{background:var(--red)}.chip.N{background:var(--slate)}
+.jr.me{border-color:var(--red);border-width:2px}
+.jr p{margin:6px 0 0;font-size:14px}
+.tally{display:flex;height:34px;border-radius:8px;overflow:hidden;margin-top:12px;font-weight:700;color:#fff;font-size:14px}
+.tally div{display:flex;align-items:center;justify-content:center;transition:flex-grow .4s}
+.fb{border-radius:10px;padding:12px 14px;margin-top:12px}
+.fb.ok{background:light-dark(#e8f0f7,#1f2b36)}.fb.no{background:light-dark(#f8e9e7,#36211f)}
+.stamp{display:inline-block;font-family:"Black Han Sans";font-size:clamp(40px,8vw,64px);color:var(--red);border:5px solid var(--red);border-radius:12px;padding:4px 22px;transform:rotate(-6deg);margin:12px 0;animation:stamp .45s ease-out}
+@keyframes stamp{from{transform:rotate(-6deg) scale(1.8);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
+.rows{display:grid;gap:6px;margin-top:10px}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr) 2.5em;gap:10px;align-items:center;font-size:14px}
+.row .track{height:14px;background:light-dark(#ebe8e0,#2a2d33);border-radius:7px;overflow:hidden}
+.row .fill{height:100%;background:var(--slate)}
+.row .fill.me{background:var(--red)}
+.badges{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin:14px 0}
+.badge{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--paper)}
+.badge b{display:block;font-size:17px}
+.badge.on{border-color:var(--red)}
+ul.lesson{padding-left:1.2em}ul.lesson li{margin:6px 0}
+footer{padding:22px max(5vw,16px) 40px;color:var(--mute);font-size:13px;text-align:center}
+</style>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
+<footer>이 게임의 사건·인물·증거는 모두 가상입니다. 절차와 법정형은 「국민의 형사재판 참여에 관한 법률」, 형법, 형사소송법을 바탕으로 했으며, 평결·판결 일치율은 법원행정처 자료를 인용한 법률신문 보도(2026)를 참고했습니다.</footer>
+
+<script>
+{
+const CASES=[
+{id:"c1",title:"새벽 편의점 강도 사건",short:"얼굴 없는 범인, 정황만 남았다",crime:"강도",law:"형법 제333조",pen:"3년 이상의 유기징역",jurors:7,
+ why:"법정형에 사형·무기형이 없어 배심원은 7명입니다.",
+ charge:"피고인 이민재(29세, 가명)는 2026년 3월 14일 새벽 2시 10분경, 한 편의점에 들어가 커터칼로 점원을 위협하고 계산대에서 현금 32만 원을 빼앗았다.",
+ plea:"“그 시간엔 집에서 자고 있었습니다. 저는 그 편의점에 가지 않았어요.” — 공소사실을 전부 부인합니다.",
+ ev:[
+  {t:"편의점 CCTV",p:"키 175cm 안팎, 검은 후드티와 마스크 차림의 남성이 찍혔습니다. 피고인의 키는 176cm입니다.",d:"얼굴은 전혀 보이지 않습니다. 그 동네에 같은 체격·차림의 남성은 흔합니다."},
+  {t:"점원의 범인 지목",p:"점원은 경찰 조사에서 피고인을 보고 “이 사람이 맞다”고 지목했습니다.",d:"사건 사흘 뒤, 경찰은 피고인 사진 한 장만 보여주며 물었습니다. 점원은 “마스크 때문에 눈만 봤다”고도 진술했습니다."},
+  {t:"압수한 검은 후드티",p:"피고인의 집에서 CCTV 속 옷과 비슷한 검은 후드티가 나왔습니다.",d:"대형 브랜드의 기성품으로 같은 제품이 수만 벌 팔렸습니다. 옷에서 범행과 관련된 흔적은 나오지 않았습니다."},
+  {t:"다음 날 현금 입금",p:"사건 다음 날 피고인이 ATM으로 현금 30만 원을 입금했습니다. 피해 금액 32만 원과 비슷합니다.",d:"게임기를 중고로 팔고 받은 돈이라며 거래 채팅 기록을 냈습니다. 다만 구매자와는 끝내 연락이 닿지 않았습니다."},
+  {t:"휴대전화 기지국 기록",p:"새벽 2시 5분~20분, 피고인 휴대전화가 편의점이 포함된 기지국에 접속했습니다.",d:"피고인의 집은 편의점에서 600m 떨어져 있고, 같은 기지국 범위 안에 있습니다."},
+  {t:"지문과 흉기",p:"검사는 별도로 제출한 증거가 없습니다.",d:"계산대와 출입문 손잡이에서 채취한 지문 가운데 피고인의 것은 없었습니다. 커터칼도 발견되지 않았습니다."}],
+ key:[1,4],keyNote:"이 사건의 핵심은 범인 지목 진술(2번)이 믿을 만한지, 그리고 기지국 기록(5번)이 피고인을 얼마나 좁혀 주는지예요. 나머지 정황은 ‘그 동네의 평범한 남성’ 누구에게나 해당할 수 있어요.",
+ npc:[
+  {n:1,who:"50대 자영업자",s:"G",say:"키, 옷, 기지국, 입금까지 다 맞잖아요. 우연이 이렇게 겹칠 수 있을까요?",
+   a:[{t:"기지국 범위에는 피고인의 집도 들어가요. 키 176cm, 흔한 후드티도 그 동네 남성 상당수에 해당하고요. 약한 정황을 여러 개 모아도 각각이 ‘그 동네 사는 평범한 남성’ 이상을 말해주지 못하면 합리적 의심이 남아요.",ok:1,r:"듣고 보니 하나하나는 동네 사람 누구에게나 해당하는 얘기네요. 무죄로 바꿀게요."},
+      {t:"피고인 인상이 착해 보여서 그런 짓 할 사람 같지 않아요.",ok:0,f:"외모나 인상은 증거가 아니에요. 유무죄는 법정에 제출된 증거로만 판단해야 해요.",r:"인상으로 따지면 저는 오히려 반대로 봤는데요?"},
+      {t:"유죄가 나오면 피고인 인생이 끝나잖아요. 너무 가혹해요.",ok:0,f:"처벌의 무게는 유무죄를 가르는 기준이 아니에요. 형량은 유죄 평결 뒤 양형 토의에서 따로 이야기해요.",r:"그건 판단이랑은 별개 문제 아닌가요?"}]},
+  {n:2,who:"30대 간호사",s:"N",say:"점원이 사진 한 장만 보고 지목했다는 게 계속 마음에 걸려요.",
+   a:[{t:"피고인이 범인이 아니면 대체 누가 했겠어요?",ok:0,f:"진범을 찾는 건 피고인의 몫이 아니에요. 범죄를 증명할 책임은 검사에게 있어요.",r:"그걸 피고인이 밝혀야 하는 건 아니잖아요."},
+      {t:"점원이 지목한 사람은 CCTV 속 체격과도 맞아요.",ok:0,f:"체격이 비슷한 것과 ‘바로 그 사람’인 것은 달라요. 사진 한 장만 보여준 지목 방식의 문제는 그대로 남아요.",r:"체격 비슷한 사람은 많아요."},
+      {t:"강도는 엄하게 처벌해야 재발을 막을 수 있어요.",ok:0,f:"범죄 일반에 대한 생각과, 이 피고인이 범인인지는 다른 문제예요.",r:"그건 범인이 확실할 때 얘기죠."}]},
+  {n:3,who:"60대 은퇴 교사",s:"G",say:"피고인이 법정에서 눈을 잘 못 마주치더라고요. 뭔가 숨기는 사람 같았어요.",
+   a:[{t:"법정 태도는 증거가 아니에요. 처음 법정에 선 사람은 누구라도 긴장할 수 있어요. 증거만 놓고 보면 범인이라고 확신할 근거가 부족해요.",ok:1,r:"맞아요, 제가 인상으로 판단하고 있었네요. 증거만 다시 보면 확신은 안 서요."},
+      {t:"피고인이 변호사를 선임한 걸 보면 자신 있는 거예요.",ok:0,f:"변호인의 도움을 받는 건 피고인의 권리일 뿐, 유무죄와는 상관이 없어요.",r:"그게 무슨 상관이죠?"},
+      {t:"검사가 너무 몰아붙여서 기분이 나빴어요.",ok:0,f:"검사·변호인의 말투가 아니라 그들이 낸 증거를 따져야 해요.",r:"기분으로 정할 순 없죠."}]},
+  {n:4,who:"20대 대학원생",s:"N",say:"지문도 안 나오고 흉기도 못 찾았어요. 직접 증거가 하나도 없잖아요.",
+   a:[{t:"직접 증거가 없어도 정황증거만으로 유죄가 될 수 있어요. 직접 증거가 없다는 것만으로 무죄라고 단정할 순 없어요.",ok:1,r:"정황증거로도 유죄가 될 수 있다는 건 맞네요. 유죄 쪽으로 다시 생각해 볼게요."},
+      {t:"한 번 의심받은 데는 다 이유가 있겠죠.",ok:0,f:"수사 대상이 됐다는 사실 자체는 유죄의 근거가 아니에요. 무죄추정의 원칙이에요.",r:"의심받았다고 범인이 되는 건 아니잖아요."}]},
+  {n:5,who:"40대 학원 강사",s:"G",say:"점원분이 직접 범인을 봤고, 이 사람이 맞다고 했잖아요. 피해자 말을 믿어야죠.",
+   a:[{t:"점원분은 마스크 때문에 눈만 봤다고 했어요. 게다가 사흘 뒤 경찰이 피고인 사진 한 장만 보여주고 물었죠. 여러 사람 가운데 고르게 하지 않고 한 명만 보여주면 ‘이 사람이 범인’이라는 암시가 생겨서, 법원도 이런 지목은 신빙성을 조심해서 봐요.",ok:1,r:"사진을 한 장만 보여줬다는 건 생각 못 했어요. 그럼 지목만 믿기는 어렵겠네요."},
+      {t:"점원은 아르바이트생이라 대충 봤을 거예요.",ok:0,f:"직업이나 신분으로 진술을 깎아내리는 건 편견이에요. 진술은 관찰 조건, 지목 방식, 일관성으로 따져야 해요.",r:"그렇게 말하는 건 좀 아닌 것 같아요."}]},
+  {n:6,who:"30대 개발자",s:"N",say:"입금된 돈은 중고거래 채팅 기록이 있으니 설명이 돼요.",
+   a:[{t:"채팅 기록은 있지만 구매자가 끝내 확인되지 않았어요. 돈의 출처가 제대로 확인된 건 아니에요.",ok:1,r:"그 점은 찜찜하긴 하네요. 유죄 쪽으로 기울어요."},
+      {t:"요즘 채팅 기록은 쉽게 조작할 수 있어요.",ok:0,f:"조작됐다는 증거는 제출되지 않았어요. 가능성만으로 증거를 배척하면 안 돼요.",r:"조작됐다는 근거가 있나요?"}]}],
+ judgeOp:"정황증거만으로도 유죄를 인정할 수 있습니다. 다만 정황을 모두 합쳤을 때 피고인이 범인이라는 데 합리적인 의심이 남지 않아야 합니다. 범인 지목 진술은 지목할 당시의 상황과 방식을 함께 살펴 신빙성을 판단하시기 바랍니다.",
+ sent:{note:"강도의 법정형은 3년 이상의 유기징역입니다. 3년 이하의 징역을 선고할 때만 집행유예를 붙일 수 있어요.",
+  o:[{t:"징역 3년, 집행유예 5년",ok:1},{t:"징역 3년",ok:1},{t:"징역 5년",ok:1},{t:"징역 7년",ok:1}],npc:[2,2,1,1]},
+ truth:"N",
+ judg:{head:"피고인은 무죄.",body:["점원은 마스크를 쓴 범인의 눈만 보았고, 사흘 뒤 경찰이 피고인 사진 한 장만 보여준 상태에서 지목했다. 이런 방식은 암시성이 커서 지목 진술의 신빙성을 높게 보기 어렵다.","CCTV 속 체격·옷차림과 후드티는 피고인을 범인으로 특정하지 못하고, 기지국 범위에는 피고인의 주거지도 포함된다.","입금된 30만 원은 피해액과 일치하지 않으며, 피고인의 해명을 배척할 만한 증거도 없다. 현장 지문에서 피고인의 것은 나오지 않았다.","이러한 정황을 모두 합쳐도 공소사실이 합리적 의심 없이 증명되었다고 보기 어렵다."]},
+ lessons:["무죄추정: 피고인은 유죄 판결이 확정될 때까지 무죄로 추정돼요.","증명책임은 검사에게: 피고인이 자신의 결백이나 진범을 증명할 필요는 없어요.","합리적 의심 없는 증명: ‘아마도 범인일 것’으로는 부족해요(형사소송법 제307조 제2항).","정황증거도 유죄의 근거가 될 수 있지만, 모두 합쳤을 때 피고인을 가리켜야 해요."]},
+{id:"c2",title:"밤 산책로 지갑 사건",short:"밀친 건 인정, 빼앗은 건 부인",crime:"강도상해",law:"형법 제337조",pen:"무기 또는 7년 이상의 징역",jurors:9,
+ why:"법정형에 무기징역이 있어 배심원은 9명입니다.",
+ charge:"피고인 한지후(34세, 가명)은 2026년 5월 2일 밤 11시 40분경, 공원 산책로에서 혼자 걷던 피해자(67세)를 뒤에서 밀어 넘어뜨리고 지갑을 빼앗았다. 피해자는 오른쪽 손목이 부러져 6주간 치료가 필요한 상해를 입었다.",
+ plea:"“술에 취해 시비가 붙어 밀친 건 맞습니다. 하지만 돈을 빼앗으려던 건 아니고, 지갑은 바닥에 떨어진 걸 주웠을 뿐입니다.” — 강도의 고의를 부인합니다. 피고인은 전과가 없고, 1,000만 원을 공탁했으며, 가족이 탄원서를 냈습니다.",
+ ev:[
+  {t:"산책로 CCTV",p:"피고인은 피해자 뒤를 20m가량 따라가다 밀쳐 넘어뜨렸고, 3초 만에 지갑을 집어 들고 뛰어 달아났습니다. 두 사람이 대화하는 장면은 없습니다.",d:"화면이 멀어서 두 사람이 말을 주고받았는지는 정확히 알 수 없습니다."},
+  {t:"피해자 진술",p:"“뒤에서 갑자기 밀었어요. 말 한마디 없었습니다.” 경찰 조사부터 법정까지 진술이 같습니다.",d:"피해자는 넘어지는 순간 충격으로 전후 상황을 정확히 기억하지 못할 수 있습니다."},
+  {t:"10분 전 행적",p:"사건 10분 전, 피고인은 다른 행인의 뒤를 따라가다 방향을 돌렸습니다.",d:"같은 방향으로 걸었을 뿐, 그 행인에게 아무 행동도 하지 않았습니다."},
+  {t:"카드 결제 시도",p:"30분 뒤 피고인은 편의점에서 피해자 카드로 두 번 결제를 시도했습니다. 모두 거절됐습니다.",d:"주운 카드를 충동적으로 써 보려 한 것일 뿐, 밀친 것과는 별개의 행동입니다."},
+  {t:"상해진단서",p:"오른쪽 손목 골절, 6주간 치료가 필요합니다.",d:"상해를 입힌 사실은 다투지 않습니다."},
+  {t:"술 구매 영수증",p:"CCTV 속 피고인은 똑바로 걷고 빠르게 뛰어 달아났습니다.",d:"사건 1시간 전 편의점에서 소주 2병을 산 영수증이 있습니다. 술에 많이 취한 상태였습니다."}],
+ key:[0,3],keyNote:"강도상해가 되려면 넘어뜨린 폭행이 ‘지갑을 빼앗기 위한 수단’이어야 해요. 밀친 지 3초 만에 지갑을 가져간 장면(1번)과 30분 뒤 카드를 쓰려 한 행동(4번)이 그 고의를 보여주는 핵심 정황이에요.",
+ npc:[
+  {n:1,who:"40대 택시기사",s:"G",say:"밀치고 3초 만에 지갑을 들고 뛰었어요. 처음부터 지갑이 목적이었던 거죠.",
+   a:[{t:"피고인이 깊이 반성하고 공탁금까지 냈잖아요.",ok:0,f:"반성이나 공탁은 형을 정할 때 고려하는 사정이에요. 범죄가 성립하는지와는 별개예요.",r:"그건 형량 얘기할 때 고려하면 되죠."},
+      {t:"술에 취하면 누구나 실수할 수 있어요.",ok:0,f:"CCTV 속 피고인은 똑바로 걷고 빠르게 뛰어 달아났어요. 증거와 맞지 않는 일반론이에요.",r:"화면 보면 멀쩡하게 뛰던데요."}]},
+  {n:2,who:"50대 공무원",s:"G",say:"직전에도 다른 사람 뒤를 따라가다 돌아섰어요. 대상을 고른 것 같아요.",
+   a:[{t:"10분 전 행적은 그냥 같은 방향으로 걸은 걸 수도 있어요.",ok:0,f:"그렇게 볼 여지는 있어요. 하지만 이 증거를 빼도 밀친 직후 지갑을 가져간 장면과 카드 결제 시도가 그대로 남아요.",r:"그 하나를 빼도 다른 증거는 그대로잖아요."},
+      {t:"피해자분이 연세가 많아서 기억이 정확하지 않을 수 있어요.",ok:0,f:"나이만으로 진술을 의심하는 건 편견이에요. 피해자 진술은 처음부터 일관되고 CCTV와도 맞아요.",r:"진술이 처음부터 똑같았는데요."}]},
+  {n:3,who:"20대 대학생",s:"G",say:"카드로 두 번이나 결제해 보려 했어요. 주운 거라면 경찰서에 갖다줬겠죠.",
+   a:[{t:"피고인은 원래 착한 사람일 거예요. 가족도 탄원서를 냈다잖아요.",ok:0,f:"사람됨에 대한 추측이나 탄원은 양형에서 볼 사정이지, 이 범죄가 성립하는지를 정해주지 않아요.",r:"그건 형량 정할 때 볼 얘기 같아요."}]},
+  {n:4,who:"30대 바리스타",s:"N",say:"술 취해서 밀었고, 지갑은 그냥 떨어진 걸 주웠을 수도 있잖아요.",
+   a:[{t:"CCTV를 보면 밀친 지 3초 만에 지갑을 집어 들고 뛰었어요. 걸음걸이도 멀쩡했고요. 30분 뒤엔 그 카드로 결제까지 하려 했어요. 폭행과 지갑을 가져간 게 한 흐름이에요.",ok:1,r:"3초라면… 처음부터 지갑을 노렸다고 보는 게 자연스럽네요. 유죄로 볼게요."},
+      {t:"이런 사람은 원래 나쁜 사람이에요.",ok:0,f:"사람됨에 대한 추측은 증거가 아니에요.",r:"그렇게 단정하긴 어려워요."}]},
+  {n:5,who:"60대 주부",s:"G",say:"피해자분 손목이 부러졌어요. 넘어뜨린 건 피고인도 인정했고요.",
+   a:[{t:"어차피 판사가 알아서 정할 테니 우리는 가볍게 정해요.",ok:0,f:"평결이 권고적 효력이라도, 배심원은 증거로 책임 있게 판단해야 해요.",r:"그래도 우리 판단도 중요하잖아요."}]},
+  {n:6,who:"30대 회사원",s:"G",say:"처음 본 사람과 시비가 붙었다는데, 말을 주고받는 장면이 하나도 없어요.",
+   a:[{t:"화면이 멀어서 대화가 있었는지 모르잖아요. 그러니 무조건 무죄예요.",ok:0,f:"대화 여부가 불분명하다는 점만으로는 부족해요. 피해자 진술과 3초 만의 지갑 탈취, 카드 결제 시도까지 함께 봐야 해요.",r:"그 하나만으로 다른 증거가 다 사라지진 않죠."}]},
+  {n:7,who:"40대 간호조무사",s:"G",say:"피해자 진술이 처음부터 끝까지 같아요. CCTV와도 맞고요.",
+   a:[{t:"피해자가 너무 침착하게 말해서 오히려 꾸민 것 같아요.",ok:0,f:"말하는 태도로 진술의 진위를 가리는 건 위험해요. 진술의 일관성과 객관적 증거와의 일치 여부를 봐야 해요.",r:"침착하다고 거짓말은 아니죠."}]},
+  {n:8,who:"50대 자영업자",s:"N",say:"넘어뜨린 건 나쁘지만, 강도라고 하기엔 너무 무거워요. 형이 7년 이상이라면서요.",
+   a:[{t:"형이 무겁다는 건 유무죄를 가르는 기준이 아니에요. 강도상해가 되는지는 폭행이 지갑을 빼앗기 위한 수단이었는지로 판단해요. 형량은 양형 토의에서 감경까지 함께 이야기할 수 있어요.",ok:1,r:"형량 걱정은 양형 때 얘기하면 되겠네요. 유죄로 볼게요."},
+      {t:"어차피 판사가 알아서 할 테니 유죄로 해요.",ok:0,f:"남에게 맡기듯 정하는 건 배심원의 역할이 아니에요. 증거를 근거로 설득해 보세요.",r:"그런 이유라면 저는 못 바꾸겠어요."}]}],
+ judgeOp:"강도상해죄가 성립하려면 폭행이 재물을 빼앗기 위한 수단이어야 합니다. 그 고의는 폭행 전후 피고인의 행동, 재물을 가져간 시점과 방식 같은 정황으로 판단할 수 있습니다. 피고인이 술을 마셨다는 사정은 피고인의 당시 행동과 함께 살펴보시기 바랍니다.",
+ sent:{note:"강도상해의 법정형은 무기 또는 7년 이상의 징역입니다. 정상참작감경을 해도 유기징역은 절반까지만 줄어 최저가 3년 6월이고, 집행유예는 3년 이하일 때만 가능해요. 피고인은 초범이고 반성하며 공탁했지만, 피해자는 합의를 거부하고 처벌을 원합니다.",
+  o:[{t:"징역 3년, 집행유예 5년",ok:0,f:"선택할 수 없는 형이에요. 감경해도 최저 3년 6월이라 ‘3년 이하’인 집행유예 요건을 채울 수 없어요."},{t:"징역 3년 6월",ok:1},{t:"징역 4년",ok:1},{t:"징역 7년",ok:1},{t:"징역 10년",ok:1}],npc:[0,2,4,2,0]},
+ truth:"G",
+ judg:{head:"피고인은 유죄. 징역 4년.",body:["피고인은 피해자를 뒤따라가 아무 말 없이 밀어 넘어뜨렸고, 3초 만에 지갑을 가지고 달아났다. 30분 뒤에는 피해자 카드로 결제를 시도했다. 이러한 정황에 비추어 폭행은 지갑을 빼앗기 위한 수단이었다고 인정된다.","CCTV 속 피고인의 걸음걸이와 도주 모습에 비추어, 술을 마셨다는 사정이 이 판단을 바꾸지 못한다.","양형: 고령의 피해자가 골절상을 입었고 처벌을 원하는 점은 불리한 사정이다. 초범이고 반성하며 1,000만 원을 공탁한 점을 참작해 형을 감경하되, 실형을 선고한다."]},
+ lessons:["강도상해는 ‘폭행이 재물을 빼앗는 수단이었는지’가 쟁점이에요. 고의는 행동 전후의 정황으로 판단할 수 있어요.","반성·공탁·초범 같은 사정은 유무죄가 아니라 양형에서 고려해요.","정상참작감경을 해도 유기징역은 절반까지만 줄어요(형법 제55조). 집행유예는 3년 이하의 징역에만 가능해요(형법 제62조).","유죄 평결이 나오면 배심원은 판사와 함께 양형을 토의하고, 의견을 낼 수 있어요."]}
+];
+const STEPS=["선정·선서","공소사실","증거조사","판사 설명","1차 의견","평의","평결","양형","선고"];
+const $=id=>document.getElementById(id);
+let S=null;
+const store={get(){try{return JSON.parse(localStorage.getItem("jury-done")||"{}")}catch(e){return {}}},set(o){try{localStorage.setItem("jury-done",JSON.stringify(o))}catch(e){}}};
+
+function drawJury(){
+  let h="";for(let i=0;i<7;i++){const x=470+(i%4)*40+(i>3?20:0),y=i>3?262:238;h+=i===6?`<g transform="translate(${x} ${y})"><use href="#seat"/><rect x="-13" y="-6" width="26" height="22" rx="8" fill="#c62f2a"/><circle cx="0" cy="-18" r="15" fill="none" stroke="#ffcf9e" stroke-width="2" opacity=".8"/></g>`:`<g transform="translate(${x} ${y})"><use href="#seat"/></g>`}
+  $("jury").innerHTML=h;
+}
+function home(){
+  const done=store.get();
+  $("picks").innerHTML=CASES.map(c=>`<button class="pick" data-c="${c.id}"><div class="tagrow"><span class="tag">${c.crime}</span><span class="tag">배심원 ${c.jurors}명</span>${done[c.id]?`<span class="tag done">평결 완료 · ${done[c.id]}</span>`:""}</div><h3>${c.title}</h3><div class="small">${c.short}</div></button>`).join("");
+  $("hero").style.display="";$("home").style.display="";$("game").style.display="none";
+}
+function start(id){
+  const c=CASES.find(x=>x.id===id);
+  S={c,step:0,seen:new Set(),vote:null,key:null,st:{},tries:3,weak:0,won:0,used:new Set(),finalV:null,unan:false,sent:null,me:c.jurors};
+  c.npc.forEach(j=>S.st[j.n]=j.s);
+  $("hero").style.display="none";$("home").style.display="none";$("game").style.display="block";
+  $("gtitle").textContent=c.title;window.scrollTo(0,0);screen("select");
+}
+function steps(i){$("steps").innerHTML=STEPS.map((s,k)=>`<i class="${k<i?"on":k===i?"now":""}" title="${s}"></i>`).join("")}
+function nav(next,label,dis){return `<div class="nav"><button class="btn" id="next" ${dis?"disabled":""} data-go="${next}">${label}</button></div>`}
+function tally(){let g=0,n=0;Object.values(S.st).forEach(v=>v==="G"?g++:n++);const me=S.finalV||S.vote;me==="G"?g++:n++;return{g,n}}
+function tallyBar(){const{g,n}=tally();return `<div class="tally" aria-label="유죄 ${g}명, 무죄 ${n}명"><div style="flex:${g} 1 0;background:var(--red)">${g?`유죄 ${g}`:""}</div><div style="flex:${n} 1 0;background:var(--slate)">${n?`무죄 ${n}`:""}</div></div>`}
+
+const SCREENS={
+select(){steps(0);const c=S.c;return `<div class="kicker">배심원 선정기일</div><h3>먼저 몇 가지를 확인할게요</h3>
+<p>법원은 무작위로 뽑힌 후보자에게 공정하게 판단할 수 있는지 묻습니다. 검사와 변호인은 이유를 밝히거나 밝히지 않고 후보자를 기피할 수 있어요.</p>
+<div class="doc"><b>질문 1.</b> 이 사건의 피고인이나 피해자와 아는 사이인가요?<div class="choice"><button class="vote" data-q="y" style="font-size:22px">예</button><button class="vote" data-q="n" style="font-size:22px">아니요</button></div><div id="qfb"></div></div>`},
+oath(){steps(0);return `<div class="kicker">선정 완료</div><h3>당신은 ${S.me}번 배심원입니다</h3>
+<p>배심원 ${S.c.jurors}명이 정해졌습니다. ${S.c.why} 법정에서는 이름 대신 번호로 불리고, 평의에서는 배심원 대표로 토론을 이끌게 됩니다.</p>
+<div class="doc quote">“법률에 따라 공정하게 그 직무를 수행할 것을 맹세합니다.”</div>
+<p class="small">실제 재판에서도 배심원은 직무를 시작하기 전에 선서합니다.</p>${nav("charge","선서합니다")}`},
+charge(){steps(1);const c=S.c;return `<div class="kicker">공소사실</div><h3>검사가 기소한 내용</h3>
+<div class="doc"><dl><dt>죄명</dt><dd>${c.crime} (${c.law})</dd><dt>법정형</dt><dd>${c.pen}</dd><dt>공소사실</dt><dd>${c.charge}</dd></dl></div>
+<div class="doc quote"><b>피고인의 입장</b><br>${c.plea}</div>${nav("evidence","증거조사 시작")}`},
+evidence(){steps(2);const c=S.c,all=S.seen.size===c.ev.length;return `<div class="kicker">증거조사 · ${S.seen.size}/${c.ev.length} 확인</div><h3>증거 카드를 하나씩 열어보세요</h3>
+<p class="small">카드마다 검사의 주장과 변호인의 반론이 함께 있어요. 모두 확인해야 다음으로 넘어갑니다.</p>
+<div class="evgrid">${c.ev.map((e,i)=>`<button class="evc ${S.seen.has(i)?"seen":""}" data-ev="${i}"><div class="no">${i+1}</div><b>${e.t}</b></button>`).join("")}</div>${nav("instruct","판사의 설명 듣기",!all)}`},
+instruct(){steps(3);return `<div class="kicker">재판장의 설명</div><h3>판단하기 전에 기억할 세 가지</h3>
+<div class="doc"><ol style="margin:0;padding-left:1.2em"><li><b>무죄추정.</b> 피고인은 유죄 판결이 확정되기 전까지 무죄로 추정됩니다.</li><li style="margin-top:8px"><b>증명책임은 검사에게.</b> 피고인이 결백을 증명할 필요는 없습니다.</li><li style="margin-top:8px"><b>합리적 의심이 없는 증명.</b> 유죄로 판단하려면 피고인이 범인이라는 데 합리적인 의심이 없어야 합니다. 그렇지 않다면 무죄로 판단해야 합니다.</li></ol></div>
+<p class="small">법정에서 본 증거만으로 판단하고, 언론 보도나 인터넷 검색으로 얻은 정보는 쓰지 않는다는 점도 안내받습니다.</p>${nav("vote1","평의실로 이동")}`},
+vote1(){steps(4);const c=S.c;return `<div class="kicker">평의실 · 1차 의견</div><h3>당신의 첫 판단은?</h3>
+<div class="choice"><button class="vote" data-v="G" aria-pressed="${S.vote==="G"}">유죄</button><button class="vote" data-v="N" aria-pressed="${S.vote==="N"}">무죄</button></div>
+<p><b>가장 중요하게 본 증거는?</b></p><div class="opts">${c.ev.map((e,i)=>`<button class="opt" data-k="${i}" aria-pressed="${S.key===i}">${i+1}. ${e.t}</button>`).join("")}</div>${nav("delib","의견 내기",!(S.vote&&S.key!==null))}`},
+delib(){steps(5);const c=S.c,{g,n}=tally();const unan=g===0||n===0;return `<div class="kicker">평의 · 설득 기회 ${S.tries}번</div><h3>${unan?"의견이 모두 같아졌어요":"의견이 갈렸습니다"}</h3>
+<p>${unan?"만장일치로 평결할 수 있어요.":"나와 의견이 다른 배심원을 눌러 설득해 보세요. 증거와 법리에 맞는 주장만 마음을 바꿀 수 있어요."}</p>${tallyBar()}
+<div class="jgrid">${c.npc.map(j=>{const s=S.st[j.n],can=s!==S.vote&&S.tries>0&&!unan;return `<button class="jr" data-j="${j.n}" ${can?"":"disabled"}><div class="top"><b>배심원 ${j.n}번</b><span class="chip ${s}">${s==="G"?"유죄":"무죄"}</span></div><div class="who">${j.who}</div><p>${s===j.s?j.say:j.changed}</p></button>`}).join("")}
+<div class="jr me"><div class="top"><b>배심원 ${S.me}번 · 나</b><span class="chip ${S.vote}">${S.vote==="G"?"유죄":"무죄"}</span></div><div class="who">배심원 대표</div><p>가장 중요하게 본 증거: ${c.ev[S.key].t}</p></div></div>
+<div class="nav"><button class="btn" data-go="${unan?"verdict":"judgeop"}">${unan?"만장일치로 평결하기":"설득을 마치고 판사 의견 듣기"}</button></div>`},
+judgeop(){steps(6);return `<div class="kicker">만장일치 불성립</div><h3>판사의 의견을 듣습니다</h3>
+<p>만장일치가 되지 않으면, 재판에 참여한 판사의 의견을 들은 뒤 다수결로 평결해야 합니다. 판사는 의견을 말할 수 있지만 표결에는 참여하지 않아요.</p>
+<div class="doc quote">“${S.c.judgeOp}”</div>${tallyBar()}
+<p><b>판사의 의견을 듣고, 당신의 최종 의견은?</b></p><div class="choice"><button class="vote" data-f="G" aria-pressed="${S.finalV==="G"}">유죄</button><button class="vote" data-f="N" aria-pressed="${S.finalV==="N"}">무죄</button></div>${nav("verdict","다수결로 평결하기",!S.finalV)}`},
+verdict(){steps(6);if(!S.finalV)S.finalV=S.vote;const{g,n}=tally();S.unan=g===0||n===0;const v=g>n?"G":"N";S.jv=v;return `<div class="kicker">평결서</div><h3>배심원 ${g+n}명의 평결</h3>${tallyBar()}
+<div style="text-align:center"><div class="stamp">${v==="G"?"유죄":"무죄"}</div></div>
+<p>${S.unan?"배심원 전원이 같은 의견으로 평결했습니다.":`판사의 의견을 들은 뒤 다수결(${g}:${n})로 평결했습니다.`} ${v==="G"?"유죄 평결이 나왔으니 이제 판사와 함께 형량을 토의합니다.":"무죄 평결이므로 양형 토의 없이 판결 선고로 넘어갑니다."}</p>${nav(v==="G"?"sentence":"judgment",v==="G"?"양형 토의로":"판결 선고 듣기")}`},
+sentence(){steps(7);const t=S.c.sent;return `<div class="kicker">양형 토의</div><h3>어떤 형이 적정할까요?</h3>
+<div class="doc">${t.note}</div><div class="opts">${t.o.map((o,i)=>`<button class="opt" data-s="${i}" aria-pressed="${S.sent===i}">${o.t}</button>`).join("")}</div><div id="sfb"></div><div id="srows"></div>${nav("judgment","양형 의견 전달하기",S.sent===null||!t.o[S.sent].ok)}`},
+judgment(){steps(8);const c=S.c,j=c.judg,same=S.jv===c.truth;const done=store.get();done[c.id]=S.jv==="G"?"유죄":"무죄";store.set(done);
+return `<div class="kicker">판결 선고</div><h3>${j.head}</h3><div class="doc"><ol style="margin:0;padding-left:1.2em">${j.body.map(b=>`<li style="margin:6px 0">${b}</li>`).join("")}</ol></div>
+<div class="fb ${same?"ok":"no"}"><b>${same?"배심원 평결과 판결이 같았어요.":"재판부는 배심원 평결과 다르게 판결했어요."}</b><br>${same?"실제로도 2008~2025년 국민참여재판에서 평결과 판결의 일치율은 93.9%였어요.":"평결은 권고적 효력만 있어서 판사가 따르지 않을 수 있어요. 이때 재판부는 피고인에게 평결 결과를 알리고, 다르게 판단한 이유를 판결서에 적어야 해요."}</div>${nav("report","배심원 리포트 보기")}`},
+report(){const c=S.c,keyOk=c.key.includes(S.key);
+const B=[["핵심 증거 짚기",keyOk,keyOk?"쟁점이 되는 증거를 정확히 봤어요.":"다른 증거가 핵심이었어요."],["편견 없는 설득",S.weak===0,S.weak===0?"인상·동정·편견에 기대지 않았어요.":`증거와 무관한 주장을 ${S.weak}번 했어요.`],["설득한 배심원",S.won>0,`${S.won}명의 마음을 바꿨어요.`],["판결과 일치",S.jv===c.truth,S.jv===c.truth?"재판부와 같은 결론이었어요.":"재판부와 결론이 달랐어요."]];
+return `<div class="kicker">배심원 리포트</div><h3>${c.title}, 수고하셨습니다</h3><div class="badges">${B.map(b=>`<div class="badge ${b[1]?"on":""}"><b>${b[1]?"✓ ":""}${b[0]}</b><span class="small">${b[2]}</span></div>`).join("")}</div>
+<div class="doc"><b>이 사건의 핵심</b><p style="margin:6px 0 0">${c.keyNote}</p></div>
+<div class="doc"><b>오늘 배운 법</b><ul class="lesson">${c.lessons.map(l=>`<li>${l}</li>`).join("")}</ul></div>
+<div class="nav"><button class="btn ghost" data-re="${c.id}">이 사건 다시 하기</button><button class="btn" data-home="1">다른 사건 고르기</button></div>`}
+};
+function screen(name){S.step=name;$("sheet").innerHTML=SCREENS[name]();window.scrollTo({top:0});if(name==="sentence"&&S.sent!==null)sentRows()}
+function modal(h){$("mbox").innerHTML=h;$("modal").classList.add("open");const b=$("mbox").querySelector("button");if(b)b.focus()}
+function close(){$("modal").classList.remove("open")}
+function sentRows(){const t=S.c.sent,cnt=t.npc.slice();cnt[S.sent]++;const tot=cnt.reduce((a,b)=>a+b,0);
+ $("srows").innerHTML=`<p class="small" style="margin-top:16px">배심원 양형 의견 분포</p><div class="rows">${t.o.map((o,i)=>`<div class="row"><span>${o.t}</span><div class="track"><div class="fill ${i===S.sent?"me":""}" style="width:${cnt[i]/tot*100}%"></div></div><span>${cnt[i]}명</span></div>`).join("")}</div>`}
+
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t){if(e.target.id==="modal"){close();if(S)screen(S.step)}return}
+ const d=t.dataset;
+ if(d.c)return start(d.c);
+ if(d.home||t.id==="exit"){close();return home()}
+ if(d.re)return start(d.re);
+ if(d.go)return screen(d.go);
+ if(d.q){$("qfb").innerHTML=d.q==="y"?`<div class="fb no">아는 사이라면 공정하게 판단하기 어려울 수 있어 배심원으로 선정되지 않아요. 이 게임에서는 모르는 사이라고 생각하고 진행해 볼까요?</div>`:`<div class="fb ok">좋아요. 불공평하게 판단할 우려가 없다고 보아 선정됐습니다.</div><div class="nav"><button class="btn" data-go="oath">다음</button></div>`;return}
+ if(d.ev!==undefined){const i=+d.ev,ev=S.c.ev[i];S.seen.add(i);modal(`<div class="kicker">증거 ${i+1}</div><h3>${ev.t}</h3><div class="sides"><div class="side"><h4>검사</h4>${ev.p}</div><div class="side d"><h4>변호인</h4>${ev.d}</div></div><div class="nav"><button class="btn" data-x="ev">확인했어요</button></div>`);return}
+ if(d.x==="ev"){close();return screen("evidence")}
+ if(d.v){S.vote=d.v;return screen("vote1")}
+ if(d.k!==undefined){S.key=+d.k;return screen("vote1")}
+ if(d.f){S.finalV=d.f;return screen("judgeop")}
+ if(d.j){const j=S.c.npc.find(x=>x.n==d.j);modal(`<div class="kicker">배심원 ${j.n}번 · ${j.who}</div><h3>“${j.say}”</h3><p><b>어떻게 설득할까요?</b> 남은 기회 ${S.tries}번</p><div class="opts">${j.a.map((a,i)=>`<button class="opt" data-a="${j.n}-${i}" ${S.used.has(j.n+"-"+i)?"disabled":""}>${a.t}</button>`).join("")}</div><div class="nav"><button class="btn ghost" data-x="j">그만두기</button></div>`);return}
+ if(d.a){const[n,i]=d.a.split("-").map(Number),j=S.c.npc.find(x=>x.n===n),a=j.a[i];S.tries--;S.used.add(d.a);
+  if(a.ok){S.st[n]=S.st[n]==="G"?"N":"G";j.changed=a.r;S.won++}else S.weak++;
+  modal(`<div class="kicker">배심원 ${n}번의 반응</div><h3>“${a.r}”</h3><div class="fb ${a.ok?"ok":"no"}"><b>${a.ok?"설득 성공! 의견이 바뀌었어요.":"설득 실패"}</b>${a.ok?"":"<br>"+a.f}</div><div class="nav"><button class="btn" data-x="j">평의로 돌아가기</button></div>`);return}
+ if(d.x==="j"){close();return screen("delib")}
+ if(d.s!==undefined){S.sent=+d.s;const o=S.c.sent.o[S.sent];screen("sentence");$("sfb").innerHTML=o.ok?"":`<div class="fb no">${o.f}</div>`;return}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("modal").classList.contains("open")){close();if(S&&S.step)screen(S.step)}});
+drawJury();home();
+}
+</script>
+</body>
+</html>
